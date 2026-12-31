@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 20 is the minimum: cheerio's bundled undici crashes on import below Node 20.18.1.
+        # Oldest to newest supported Node lines (package.json engines: >=20.18.1).
         node: [20, 22, 24]
     steps:
       - uses: actions/checkout@v7

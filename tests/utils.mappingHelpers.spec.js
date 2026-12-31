@@ -9,6 +9,14 @@ describe('utils/mappingHelpers', () => {
     expect(text).to.match(/world/);
   });
 
+  it('strips tags and comments and decodes entities like an HTML parser', () => {
+    expect(helpers.descriptionText('<b>Hello</b><br>world')).to.equal('Hello\nworld');
+    expect(helpers.descriptionText('a\r\nb')).to.equal('a\nb');
+    expect(helpers.descriptionText('x<!-- note -->y<a href="u>v">link</a>')).to.equal('xylink');
+    expect(helpers.descriptionText('1 < 2 &amp 3 &lt;b&gt; &eacute;&#39;&#x1F600;&nbsp;')).to.equal('1 < 2 & 3 <b> é\'😀\u00a0');
+    expect(helpers.summaryText('Short tagline<br/>Long text follows.')).to.equal('Short tagline');
+  });
+
   it('normalizes android version', () => {
     expect(helpers.normalizeAndroidVersion('4.1 and up')).to.equal('4.1');
     expect(helpers.normalizeAndroidVersion(undefined)).to.equal('VARY');

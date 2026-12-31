@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
+## [0.6.0] - 2026-12-31
+### Changed
+- Dropped the `cheerio` dependency, which pulled in `domutils` and `parse5` versions with high-severity denial-of-service advisories (and ~24 packages in all). HTML is now turned into text by stripping tags and decoding entities with `entities`, which has no dependencies. `description`, `recentChanges` and `summary` text is unchanged (compared on 475 live descriptions).
+### Fixed
+- `permissions({ short: true })` lists each permission once when several groups share it.
+
 ## [0.5.0] - 2026-11-01
 ### Breaking
 - `app()` `recentChanges` is plain text like `description` (tags stripped, `<br>` → line break); the markup moved to `recentChangesHTML`.

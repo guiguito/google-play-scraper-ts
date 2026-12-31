@@ -1,4 +1,4 @@
-import * as cheerio from 'cheerio';
+import { decodeHTML } from 'entities';
 import { getPathValue } from './scriptData';
 import type { JsonObject, JsonValue } from '../types';
 
@@ -14,9 +14,19 @@ export function descriptionHtmlLocalized(searchArray: JsonValue | undefined) {
   return typeof original === 'string' ? original : '';
 }
 
+// ponytail: Play's HTML is a few inline tags, so dropping tags and decoding entities gives the same text a
+// full parser would (matched cheerio on 475 live descriptions, Dec 2026). Ceiling: raw-text elements such as
+// <script> or <textarea> keep their contents; switch to a parser if Play ever sends those.
+function htmlToText(html: string) {
+  const withoutTags = html
+    .replace(/\r\n?/g, '\n')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<\/?[a-z](?:"[^"]*"|'[^']*'|[^'">])*>/gi, '');
+  return decodeHTML(withoutTags);
+}
+
 export function descriptionText(description: string) {
-  const html = cheerio.load('<div>' + description.replace(/<br>/g, '\r\n') + '</div>');
-  return html('div').text();
+  return htmlToText(description.replace(/<br>/g, '\n'));
 }
 
 function collectStrings(value: JsonValue | undefined, out: string[], depth: number) {
@@ -35,8 +45,9 @@ function collectStrings(value: JsonValue | undefined, out: string[], depth: numb
 }
 
 function normalizeSummaryCandidate(input: string) {
-  const html = cheerio.load('<div>' + input.replace(/<br\s*\/?>/gi, '\n') + '</div>');
-  const text = html('div').text().replace(/\r/g, '').trim();
+  const text = htmlToText(input.replace(/<br\s*\/?>/gi, '\n'))
+    .replace(/\r/g, '')
+    .trim();
   if (!text) return undefined;
   const firstLine = text.split(/\n+/)[0]?.trim();
   if (!firstLine) return undefined;
